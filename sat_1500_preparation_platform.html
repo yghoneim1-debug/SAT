@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAT 1500+ — Personal Preparation Platform</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Chart.js for Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Font Awesome for crisp UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0F0F12;
+      color: #F3F0F2;
+    }
+    /* Custom scrollbar for dark burgundy theme */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #141317; }
+    ::-webkit-scrollbar-thumb { background: #3A252E; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #6B1229; }
+  </style>
+</head>
+<body class="bg-[#0F0F12] text-[#F3F0F2] antialiased selection:bg-[#8A1C38] selection:text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    /* ========================================================================
+       1. CONSTANTS & STORAGE
+    ======================================================================== */
+    const STORAGE_KEY = 'sat_1500_plus_html_v1';
+    const DEFAULT_EXAM_DATE = '2027-06-03';
+
+    /* ========================================================================
+       2. 23-WEEK STUDY ROADMAP (DEC 25, 2026 – JUNE 2, 2027)
+    ======================================================================== */
+    const RAW_WEEKS = [
+      { num: 1, dates: 'Dec 25–31, 2026', title: 'Diagnostic & Foundations', math: ['Algebra Foundations', 'Linear Expressions'], english: ['Reading Comprehension', 'Basic Grammar & Punctuation'], objective: 'Complete diagnostic assessment, establish baseline scores, and build core algebra and grammar fluency.' },
+      { num: 2, dates: 'Jan 1–7, 2027', title: 'Linear Systems & Evidence', math: ['Linear Equations', 'Inequalities & Systems', 'Linear Functions'], english: ['Main Ideas', 'Textual Evidence'], objective: 'Master linear modeling and command of textual evidence under untimed accuracy conditions.' },
+      { num: 3, dates: 'Jan 8–14, 2027', title: 'Exponents & Verb Conventions', math: ['Equivalent Expressions', 'Exponents & Radicals', 'Polynomials'], english: ['Subject-Verb Agreement', 'Verb Forms & Tense'], objective: 'Eliminate algebraic manipulation errors and lock in verb agreement rules.' },
+      { num: 4, dates: 'Jan 15–21, 2027', title: 'Quadratics & Vocabulary', math: ['Quadratics & Factoring', 'Roots & Vertex Form'], english: ['Vocabulary in Context', 'Author Purpose'], objective: 'Solve quadratics by factoring, completing the square, and vertex analysis.' },
+      { num: 5, dates: 'Jan 22–28, 2027', title: 'Nonlinear Functions & Transitions', math: ['Nonlinear Functions', 'Exponential Functions', 'Function Notation'], english: ['Transitions', 'Rhetorical Synthesis'], objective: 'Recognize growth/decay models and choose precise logical transitions.' },
+      { num: 6, dates: 'Jan 29–Feb 4, 2027', title: 'Data & Quantitative Evidence', math: ['Ratios & Rates', 'Percentages', 'Unit Conversions'], english: ['Charts & Tables', 'Quantitative Interpretation'], objective: 'Read graphs accurately and execute multi-step percentage/unit conversions quickly.' },
+      { num: 7, dates: 'Feb 5–11, 2027', title: 'Statistics & Research Summaries', math: ['Mean, Median & Range', 'Probability & Sampling'], english: ['Research Summaries', 'Evidence Evaluation'], objective: 'Differentiate sample bias, margin of error, and strengthen/weaken arguments.' },
+      { num: 8, dates: 'Feb 12–18, 2027', title: 'Triangles & Reading Inference', math: ['Lines & Angles', 'Triangles, Similarity & Congruence', 'Pythagorean Theorem'], english: ['Reading Inference', 'Logical Conclusions'], objective: 'Apply triangle theorems seamlessly and make tightly supported inferences.' },
+      { num: 9, dates: 'Feb 19–25, 2027', title: 'Circles, Trig & Modifiers', math: ['Area, Perimeter & Volume', 'Circles & Sectors', 'Right-Triangle Trigonometry'], english: ['Modifiers', 'Advanced Punctuation'], objective: 'Master circle equations, radians/degrees, and eliminate dangling modifiers.' },
+      { num: 10, dates: 'Feb 26–Mar 4, 2027', title: 'Mid-Point Consolidation', math: ['All 4 Math Domains Mixed'], english: ['All 4 English Domains Mixed'], objective: 'Consolidate all learned domains and complete Full Practice Test #1.' },
+      { num: 11, dates: 'Mar 5–11, 2027', title: 'Precision & Pacing', math: ['Unfamiliar Problems', 'Timed Algebra & Advanced Math'], english: ['Difficult Inferences', 'Timed RW Drills'], objective: 'Build pacing discipline (avg ~71s RW, ~95s Math) without sacrificing accuracy.' },
+      { num: 12, dates: 'Mar 12–18, 2027', title: 'Cross-Domain Mixed Practice', math: ['Mixed 4-Domain Sets'], english: ['Mixed 4-Domain Sets'], objective: 'Switch rapidly between concepts to simulate Digital SAT question flow.' },
+      { num: 13, dates: 'Mar 19–25, 2027', title: 'Weakness Repair Phase I', math: ['Top 3 Weakest Math Skills'], english: ['Top 3 Weakest English Skills'], objective: 'Target your lowest-accuracy analytics domains with focused error logs.' },
+      { num: 14, dates: 'Mar 26–Apr 1, 2027', title: 'Module Endurance Practice', math: ['Back-to-Back Math Modules'], english: ['Back-to-Back RW Modules'], objective: 'Build cognitive stamina for full 2-module sections with zero fatigue drops.' },
+      { num: 15, dates: 'Apr 2–8, 2027', title: 'Advanced Math & Hard English', math: ['Nonlinear Models', 'Probability & Data Interpretation'], english: ['Hard Cross-Text & Synthesis'], objective: 'Push into the 750+ Math and 720+ RW difficulty band.' },
+      { num: 16, dates: 'Apr 9–15, 2027', title: 'Intensive Reading & Writing', math: ['Maintenance Drills'], english: ['Intensive RW Mastery'], objective: 'Close any remaining Reading & Writing gap while maintaining Math peak.' },
+      { num: 17, dates: 'Apr 16–22, 2027', title: 'Weakness Repair Phase II', math: ['Analytics-Driven Math Repair'], english: ['Analytics-Driven RW Repair'], objective: 'Eliminate recurring mistake patterns recorded in the Mistake Journal.' },
+      { num: 18, dates: 'Apr 23–29, 2027', title: 'Full-Test Strategy', math: ['Pacing & Question Selection'], english: ['Pacing & Flagging Strategy'], objective: 'Refine your two-pass module strategy and Desmos verification habits.' },
+      { num: 19, dates: 'Apr 30–May 6, 2027', title: 'Score-Building Phase', math: ['Recurring Error Drills'], english: ['Recurring Error Drills'], objective: 'Convert careless errors into guaranteed points.' },
+      { num: 20, dates: 'May 7–13, 2027', title: 'Final Content Revision', math: ['Complete Formula Review'], english: ['Complete Grammar & Strategy Review'], objective: 'Verify 100% recall on core formulas, grammar rules, and transition categories.' },
+      { num: 21, dates: 'May 14–20, 2027', title: 'Realistic Exam Simulation', math: ['Full Timed Simulation'], english: ['Full Timed Simulation'], objective: 'Execute realistic exam-day conditions using the Digital SAT Simulator.' },
+      { num: 22, dates: 'May 21–26, 2027', title: 'Light Revision & Readiness', math: ['Light Mixed Review'], english: ['Light Vocab & Rules Review'], objective: 'Maintain sharpness while lowering volume and stress.' },
+      { num: 23, dates: 'May 27–Jun 2, 2027', title: 'Final Preparation & Rest', math: ['Short Confidence Drills'], english: ['Short Confidence Drills'], objective: 'Finalize device readiness, admission ticket, logistics, and get deep rest for June 3.' },
+    ];
+
+    const ROADMAP_WEEKS = RAW_WEEKS.map((w) => ({
+      ...w,
+      tasks: [
+        { id: `w${w.num}-mon`, day: 'Mon', text: `Lesson Review: ${w.math[0]} + 15 untimed practice questions`, goal: '85%+ accuracy', type: 'Math' },
+        { id: `w${w.num}-tue`, day: 'Tue', text: `Lesson Review: ${w.english[0]} + 15 Reading & Writing questions`, goal: '85%+ accuracy', type: 'English' },
+        { id: `w${w.num}-wed`, day: 'Wed', text: `Timed Drill: ${w.math[w.math.length - 1]} (20 min) & review Mistake Journal`, goal: 'Log every error', type: 'Math' },
+        { id: `w${w.num}-thu`, day: 'Thu', text: `Timed Drill: ${w.english[w.english.length - 1]} (20 min) + 10 Vocab words`, goal: 'Under 70s/question', type: 'English' },
+        { id: `w${w.num}-fri`, day: 'Fri', text: `Mixed Practice Set: 15 Math + 15 English across all domains`, goal: 'Simulate pacing', type: 'Mixed' },
+        { id: `w${w.num}-sat`, day: 'Sat', text: w.num === 1 ? 'Take Baseline Diagnostic Exam in Exam Simulator' : w.num === 10 || w.num === 21 ? 'Complete Full-Length Digital SAT Simulation' : `Weekly Assessment: 22-question timed mini-module`, goal: 'Track score trend', type: 'Test' },
+        { id: `w${w.num}-sun`, day: 'Sun', text: `Review week mistakes, update Formula Notebook & write Weekly Reflection`, goal: 'Rest & reset', type: 'Review' },
+      ],
+    }));
+
+    /* ========================================================================
+       3. MATH & ENGLISH ACADEMIES
+    ======================================================================== */
+    const MATH_ACADEMY = [
+      {
+        id: 'm-alg', domain: 'Algebra',
+        description: 'Linear equations, inequalities, systems, and linear functions (~35% of Digital SAT Math).',
+        topics: [
+          { id: 'alg-1', name: 'Linear Equations in One Variable', summary: 'Isolate variables cleanly, check for no solution (contradiction) or infinitely many solutions (identity).', formulas: ['ax + b = c → x = (c - b)/a', 'Infinite solutions: same slope & same intercept', 'No solution: same slope & different intercept'], example: 'If 3(x - 4) + 2 = 2x + 5, then 3x - 10 = 2x + 5, so x = 15.' },
+          { id: 'alg-2', name: 'Linear Functions & Two Variables', summary: 'Interpret slope as rate of change and y-intercept as initial value in word problems.', formulas: ['y = mx + b', 'm = (y₂ - y₁) / (x₂ - x₁)', 'Perpendicular slopes: m₁ · m₂ = -1'], example: 'A gym charges $40 upfront plus $25/month: C(m) = 25m + 40. Here 25 is the monthly rate.' },
+          { id: 'alg-3', name: 'Systems of Linear Equations', summary: 'Use substitution, elimination, or Desmos intersection graphs to solve systems rapidly.', formulas: ['a₁x + b₁y = c₁', 'a₂x + b₂y = c₂', 'No solution when a₁/a₂ = b₁/b₂ ≠ c₁/c₂'], example: 'Add 2x + y = 7 and x - y = 2 to get 3x = 9 → x = 3, y = 1.' },
+          { id: 'alg-4', name: 'Linear Inequalities', summary: 'Flip the inequality sign whenever multiplying or dividing by a negative number.', formulas: ['If -2x > 6, then x < -3', 'Shaded region above line for y > mx + b'], example: 'To keep cost under $100 with $20 base and $8 per item: 20 + 8n < 100 → n < 10.' },
+        ]
+      },
+      {
+        id: 'm-adv', domain: 'Advanced Math',
+        description: 'Quadratics, polynomials, exponents, radicals, rational & exponential functions (~35%).',
+        topics: [
+          { id: 'adv-1', name: 'Quadratics, Factoring & Vertex Form', summary: 'Switch between standard, factored, and vertex form depending on whether the question asks for sum of roots, roots, or min/max.', formulas: ['y = a(x - h)² + k (vertex (h, k))', 'Sum of roots = -b/a', 'Product of roots = c/a', 'Discriminant Δ = b² - 4ac'], example: 'For x² - 6x + 8 = 0, factor as (x - 2)(x - 4) = 0 → roots 2 and 4; vertex at x = 3.' },
+          { id: 'adv-2', name: 'Exponents & Radicals', summary: 'Convert radicals to fractional exponents to simplify quickly.', formulas: ['aᵐ · aⁿ = aᵐ⁺ⁿ', '(aᵐ)ⁿ = aᵐⁿ', '√(xᵃ) = x^(a/2)', 'a⁻ⁿ = 1 / aⁿ'], example: 'Simplify (x⁶)^(1/3) · x² = x² · x² = x⁴.' },
+          { id: 'adv-3', name: 'Exponential Functions', summary: 'Recognize percent growth/decay in f(t) = a(1 ± r)^(t/k).', formulas: ['Growth: y = a(1 + r)ᵗ', 'Decay: y = a(1 - r)ᵗ', 'a = initial value, r = decimal rate'], example: 'A population of 500 growing 4% yearly: P(t) = 500(1.04)ᵗ.' },
+        ]
+      },
+      {
+        id: 'm-psda', domain: 'Problem Solving & Data Analysis',
+        description: 'Ratios, rates, percentages, statistics, probability, and sampling (~15%).',
+        topics: [
+          { id: 'psda-1', name: 'Percentages & Ratios', summary: 'Use multipliers for percent change: increase by 20% = ×1.20; decrease by 15% = ×0.85.', formulas: ['% Change = (New - Old) / Old × 100', 'Part / Whole = % / 100'], example: 'A $80 jacket discounted 25% then taxed 10%: 80 × 0.75 × 1.10 = $66.' },
+          { id: 'psda-2', name: 'Statistics, Mean, Median & Range', summary: 'Outliers affect the mean and standard deviation heavily, but barely move the median.', formulas: ['Mean = Sum / Count', 'Standard Deviation measures spread around mean'], example: 'Adding a huge outlier to {2, 3, 4, 5, 6} increases the mean sharply while median stays 4.5.' },
+          { id: 'psda-3', name: 'Probability & Sampling', summary: 'Read two-way tables carefully to verify the denominator (conditional probability).', formulas: ['P(A and B) = favorable / total', 'Random sampling generalizes to the sampled population only'], example: 'Survey of 200 students at one school generalizes to that school, not all schools.' },
+        ]
+      },
+      {
+        id: 'm-geo', domain: 'Geometry & Trigonometry',
+        description: 'Lines, angles, triangles, circles, area/volume, and right-triangle trig (~15%).',
+        topics: [
+          { id: 'geo-1', name: 'Triangles, Similarity & Congruence', summary: 'Angles sum to 180°; similar triangles have equal angles and proportional sides.', formulas: ['a² + b² = c²', 'Area = ½bh', 'Special 30-60-90: x : x√3 : 2x', 'Special 45-45-90: x : x : x√2'], example: 'If leg of 45-45-90 triangle is 5, hypotenuse is 5√2.' },
+          { id: 'geo-2', name: 'Circles & Sectors', summary: 'Complete the square to convert circle equations into standard form.', formulas: ['(x - h)² + (y - k)² = r²', 'Circumference = 2πr, Area = πr²', 'Arc length = (θ/360) · 2πr'], example: 'x² + y² = 25 has center (0, 0) and radius 5.' },
+          { id: 'geo-3', name: 'Right-Triangle Trigonometry', summary: 'Use SOH-CAH-TOA and the co-function identity sin(x) = cos(90° - x).', formulas: ['sin θ = Opp / Hyp', 'cos θ = Adj / Hyp', 'tan θ = Opp / Adj', 'sin(x) = cos(90° - x)'], example: 'If sin(x) = 0.6, then cos(90° - x) = 0.6.' },
+        ]
+      }
+    ];
+
+    const ENGLISH_ACADEMY = [
+      {
+        id: 'e-info', domain: 'Information & Ideas',
+        description: 'Central ideas, command of textual/quantitative evidence, and inferences (~26%).',
+        topics: [
+          { id: 'info-1', name: 'Central Ideas & Details', summary: 'The correct answer captures the passage’s main claim without adding extreme or unsupported details.', mistakes: 'Choosing a detail that is true in one sentence but too narrow for the whole passage.', example: 'Watch for transition words like "however" or "consequently" which signal the author’s core point.' },
+          { id: 'info-2', name: 'Command of Evidence (Textual & Quantitative)', summary: 'Match the exact claim in the prompt to the specific quote or data row that directly supports or weakens it.', mistakes: 'Misreading units, axes, or ignoring the specific hypothesis being tested.', example: 'If a study claims "fertilizer X increases yield more than Y," the correct quote must compare X directly to Y.' },
+          { id: 'info-3', name: 'Inferences', summary: 'Complete the passage using strict logical deduction—never leap beyond what the text entails.', mistakes: 'Picking answers that sound plausible in real life but are not stated in the text.', example: 'Notice cause-and-effect chains leading right up to the blank.' },
+        ]
+      },
+      {
+        id: 'e-craft', domain: 'Craft & Structure',
+        description: 'Words in context, text structure, author’s purpose, and cross-text connections (~28%).',
+        topics: [
+          { id: 'craft-1', name: 'Words in Context', summary: 'Predict your own simple word for the blank based on context clues before looking at the choices.', mistakes: 'Picking a familiar word without checking if it fits the sentence’s tone and precision.', example: 'Look for contrast clues ("although", "rather than") or restatement clues (colons, dashes).' },
+          { id: 'craft-2', name: 'Text Structure & Purpose', summary: 'Summarize each half of the passage in 3 words to identify whether it introduces a problem, offers a counterexample, or presents a finding.', mistakes: 'Confusing the function of a single sentence with the purpose of the whole passage.', example: 'Ask: "Why did the author include this sentence?"' },
+          { id: 'craft-3', name: 'Cross-Text Connections', summary: 'Map Text 1’s stance (+ / - / neutral) and Text 2’s stance before comparing them.', mistakes: 'Assuming both authors agree simply because they discuss the same topic.', example: 'Determine how Author 2 would respond to Author 1’s main conclusion.' },
+        ]
+      },
+      {
+        id: 'e-expr', domain: 'Expression of Ideas',
+        description: 'Transitions and rhetorical synthesis (~20%).',
+        topics: [
+          { id: 'expr-1', name: 'Transitions', summary: 'Determine the exact relationship between the sentence before the blank and the sentence after: Addition, Contrast, Cause-Effect, or Example.', mistakes: 'Picking "however" when both sentences agree, or "therefore" when there is no causal link.', example: 'Cover the choices, read both sentences, and name the relationship first.' },
+          { id: 'expr-2', name: 'Rhetorical Synthesis', summary: 'Read the student’s GOAL in the prompt FIRST. The right choice must satisfy the exact goal using the bulleted notes.', mistakes: 'Picking a true summary that ignores the specific goal (e.g., emphasizing a difference).', example: 'If the goal asks to "contrast two sites," eliminate answers that only describe one site.' },
+        ]
+      },
+      {
+        id: 'e-conv', domain: 'Standard English Conventions',
+        description: 'Sentence boundaries, punctuation, subject-verb agreement, verbs, pronouns, modifiers (~26%).',
+        topics: [
+          { id: 'conv-1', name: 'Sentence Boundaries & Punctuation', summary: 'Never join two independent clauses with only a comma (comma splice). Use a period, semicolon, or comma + FANBOYS.', mistakes: 'Using a colon before an incomplete clause or mismatched dashes/commas around nonessential clauses.', example: 'Nonessential appositives use a pair: two commas, two dashes, or two parentheses.' },
+          { id: 'conv-2', name: 'Subject-Verb Agreement', summary: 'Cross out prepositional phrases between the subject and the verb to find the true subject.', mistakes: 'Matching the verb to the nearest noun inside a phrase like "of the students."', example: '"The collection of ancient coins IS valuable." (Singular subject: collection.)' },
+          { id: 'conv-3', name: 'Modifiers & Pronouns', summary: 'An introductory modifying phrase must be immediately followed by the noun it describes.', mistakes: 'Dangling modifiers like "Walking down the street, the trees looked tall."', example: 'Correct: "Walking down the street, Maya noticed the tall trees."' },
+        ]
+      }
+    ];
+
+    /* ========================================================================
+       4. ORIGINAL QUESTION BANK
+    ======================================================================== */
+    const QUESTION_BANK = [
+      { id: 'q-m1', subject: 'Math', domain: 'Algebra', topic: 'Linear Equations', difficulty: 'Easy', question: 'If 4x - 7 = 2x + 9, what is the value of x?', options: ['2', '4', '8', '16'], correct: 2, explanation: 'Subtract 2x from both sides: 2x - 7 = 9. Add 7 to both sides: 2x = 16. Divide by 2: x = 8.' },
+      { id: 'q-m2', subject: 'Math', domain: 'Algebra', topic: 'Systems of Equations', difficulty: 'Medium', question: 'Given the system: 2x + y = 11 and x - y = 4. What is the value of x + y?', options: ['5', '6', '8', '9'], correct: 1, explanation: 'Add both equations: 3x = 15 → x = 5. Substitute into x - y = 4 → y = 1. Therefore x + y = 6.' },
+      { id: 'q-m3', subject: 'Math', domain: 'Algebra', topic: 'Linear Functions', difficulty: 'Hard', question: 'Line k is perpendicular to y = (2/3)x - 5 and passes through (4, 1). What is the y-intercept of line k?', options: ['7', '5', '-5', '-3'], correct: 0, explanation: 'Perpendicular slope is -3/2. Plug (4, 1) into y = (-3/2)x + b: 1 = -6 + b → b = 7.' },
+      { id: 'q-m4', subject: 'Math', domain: 'Algebra', topic: 'Linear Inequalities', difficulty: 'Medium', question: 'If -3(x - 2) ≥ 12, which of the following must be true?', options: ['x ≥ -2', 'x ≤ -2', 'x ≥ 2', 'x ≤ -6'], correct: 1, explanation: 'Divide both sides by -3 and flip the inequality sign: x - 2 ≤ -4. Add 2: x ≤ -2.' },
+      { id: 'q-m5', subject: 'Math', domain: 'Advanced Math', topic: 'Quadratics', difficulty: 'Medium', question: 'What is the sum of the solutions to the equation 2x² - 10x + 7 = 0?', options: ['-5', '5', '7/2', '10'], correct: 1, explanation: 'By Vieta’s formulas, the sum of roots of ax² + bx + c = 0 is -b/a = -(-10)/2 = 5.' },
+      { id: 'q-m6', subject: 'Math', domain: 'Advanced Math', topic: 'Exponential Functions', difficulty: 'Easy', question: 'A bacterial culture starts with 200 cells and triples every hour. Which equation models the number of cells C(t) after t hours?', options: ['C(t) = 200(3)ᵗ', 'C(t) = 3(200)ᵗ', 'C(t) = 200 + 3t', 'C(t) = 200(1.3)ᵗ'], correct: 0, explanation: 'Initial value a = 200 and growth factor b = 3 gives C(t) = 200(3)ᵗ.' },
+      { id: 'q-m7', subject: 'Math', domain: 'Advanced Math', topic: 'Quadratics', difficulty: 'Hard', question: 'For what value of k does x² + kx + 16 = 0 have exactly one real solution (positive k)?', options: ['4', '8', '16', '32'], correct: 1, explanation: 'Exactly one real solution occurs when discriminant b² - 4ac = 0. k² - 4(1)(16) = 0 → k² = 64 → positive k = 8.' },
+      { id: 'q-m8', subject: 'Math', domain: 'Advanced Math', topic: 'Exponents & Radicals', difficulty: 'Medium', question: 'If x > 0, which expression is equivalent to √(16x⁶)?', options: ['4x³', '8x³', '4x⁴', '16x³'], correct: 0, explanation: '√16 = 4 and √(x⁶) = x^(6/2) = x³. Product: 4x³.' },
+      { id: 'q-m9', subject: 'Math', domain: 'Problem Solving & Data Analysis', topic: 'Percentages', difficulty: 'Easy', question: 'A laptop originally priced at $1,000 is discounted by 20% and then increased by a 10% tax. What is the final price?', options: ['$880', '$900', '$920', '$860'], correct: 0, explanation: '$1000 × 0.80 = $800. Then $800 × 1.10 = $880.' },
+      { id: 'q-m10', subject: 'Math', domain: 'Problem Solving & Data Analysis', topic: 'Statistics', difficulty: 'Medium', question: 'Data set A is {10, 12, 14, 16, 18}. If 100 is added to form set B, which statistic increases the most?', options: ['Median', 'Mean', 'Minimum', 'Mode'], correct: 1, explanation: 'The median shifts modestly from 14 to 15, while the mean jumps from 14 to 28.3 due to the outlier.' },
+      { id: 'q-m11', subject: 'Math', domain: 'Problem Solving & Data Analysis', topic: 'Probability', difficulty: 'Hard', question: 'A jar has 3 red, 5 blue, and 2 green marbles. Two marbles are drawn without replacement. What is the probability both are blue?', options: ['1/4', '2/9', '1/5', '5/18'], correct: 1, explanation: 'First blue: 5/10. Second blue: 4/9. Product: (5/10) × (4/9) = 20/90 = 2/9.' },
+      { id: 'q-m12', subject: 'Math', domain: 'Geometry & Trigonometry', topic: 'Triangles', difficulty: 'Easy', question: 'In a right triangle, the two legs have lengths 6 and 8. What is the length of the hypotenuse?', options: ['9', '10', '12', '14'], correct: 1, explanation: 'By the Pythagorean theorem: 6² + 8² = 36 + 64 = 100 → √100 = 10.' },
+      { id: 'q-m13', subject: 'Math', domain: 'Geometry & Trigonometry', topic: 'Circles', difficulty: 'Medium', question: 'What is the center and radius of the circle (x - 3)² + (y + 2)² = 25?', options: ['(3, -2), r = 5', '(-3, 2), r = 5', '(3, -2), r = 25', '(-3, 2), r = 25'], correct: 0, explanation: 'Standard form is (x - h)² + (y - k)² = r², so h = 3, k = -2, r = √25 = 5.' },
+      { id: 'q-m14', subject: 'Math', domain: 'Geometry & Trigonometry', topic: 'Trigonometry', difficulty: 'Hard', question: 'In a right triangle, angles A and B are complementary. If sin(A) = 7/25, what is cos(B)?', options: ['24/25', '7/25', '7/24', '25/7'], correct: 1, explanation: 'Because A + B = 90°, sin(A) = cos(B). Thus cos(B) = 7/25.' },
+      { id: 'q-e1', subject: 'English', domain: 'Information & Ideas', topic: 'Central Ideas', difficulty: 'Easy', question: 'Although solar panels initially require substantial investment, declining manufacturing costs and long lifespans allow households to save significantly over time. Which choice best states the main idea?', options: ['Solar panels are too expensive for most families.', 'Solar panels offer long-term savings despite high upfront costs.', 'Manufacturing solar panels harms the environment.', 'Governments should subsidize solar energy.'], correct: 1, explanation: 'The sentence contrasts initial cost with long-term savings driven by lower manufacturing costs and durability.' },
+      { id: 'q-e2', subject: 'English', domain: 'Information & Ideas', topic: 'Inferences', difficulty: 'Medium', question: 'Botanists found that desert shrubs with deeper taproots survived a three-year drought at twice the rate of shallow-rooted neighbors. This finding most strongly suggests that:', options: ['All desert plants share identical root depths.', 'Deeper root systems provide access to moisture unavailable near the surface.', 'Droughts never affect shallow-rooted shrubs.', 'Rainfall increased during the third year.'], correct: 1, explanation: 'Higher survival with deeper roots logically implies deep roots access deeper water reserves during drought.' },
+      { id: 'q-e3', subject: 'English', domain: 'Craft & Structure', topic: 'Words in Context', difficulty: 'Medium', question: 'Because the curator verified the painting’s provenance through archival receipts and pigment analysis, her conclusion about its authenticity was _______.', options: ['arbitrary', 'tenuous', 'substantiated', 'obsolete'], correct: 2, explanation: 'Archival receipts and pigment analysis provide strong evidence, so her conclusion was substantiated (supported).' },
+      { id: 'q-e4', subject: 'English', domain: 'Craft & Structure', topic: 'Words in Context', difficulty: 'Hard', question: 'Though the pianist’s first movement felt restrained, the finale erupted with _______ energy that brought the audience to its feet.', options: ['exuberant', 'muted', 'hesitant', 'monotonous'], correct: 0, explanation: 'The contrast word "Though" signals an opposite to "restrained"; "exuberant" fits energetic enthusiasm.' },
+      { id: 'q-e5', subject: 'English', domain: 'Expression of Ideas', topic: 'Transitions', difficulty: 'Easy', question: 'Urban trees lower summer street temperatures through shade and evapotranspiration. _______, neighborhoods with dense tree canopies report fewer heat-related illnesses.', options: ['Nevertheless', 'Consequently', 'In contrast', 'For instance'], correct: 1, explanation: 'Fewer heat-related illnesses is a direct result of lower temperatures, so "Consequently" is the exact cause-effect transition.' },
+      { id: 'q-e6', subject: 'English', domain: 'Expression of Ideas', topic: 'Transitions', difficulty: 'Medium', question: 'The prototype bridge performed remarkably well in wind-tunnel simulations. _______, engineers insisted on field testing before approving public construction.', options: ['Therefore', 'Still', 'Similarly', 'In addition'], correct: 1, explanation: 'Despite strong simulations, engineers still required field testing—a contrast best signaled by "Still".' },
+      { id: 'q-e7', subject: 'English', domain: 'Standard English Conventions', topic: 'Subject-Verb Agreement', difficulty: 'Easy', question: 'The collection of rare manuscripts displayed in the library’s east wing _______ scholars from around the world.', options: ['attract', 'attracts', 'have attracted', 'are attracting'], correct: 1, explanation: 'The singular subject is "collection," not "manuscripts," so the singular verb "attracts" is required.' },
+      { id: 'q-e8', subject: 'English', domain: 'Standard English Conventions', topic: 'Sentence Boundaries', difficulty: 'Medium', question: 'The telescope captured images of distant exoplanets _______ astronomers immediately began analyzing their atmospheres.', options: ['exoplanets, astronomers', 'exoplanets; astronomers', 'exoplanets astronomers', 'exoplanets, and, astronomers'], correct: 1, explanation: 'Two independent clauses cannot be joined by just a comma (comma splice). A semicolon correctly separates them.' },
+      { id: 'q-e9', subject: 'English', domain: 'Standard English Conventions', topic: 'Modifiers', difficulty: 'Hard', question: 'Having studied the migration patterns for a decade, _______ published a groundbreaking report on Arctic terns.', options: ['the data led the biologist to', 'a groundbreaking report was', 'the biologist', 'the Arctic terns were'], correct: 2, explanation: 'The introductory phrase "Having studied..." must immediately precede the person who studied: "the biologist."' },
+      { id: 'q-e10', subject: 'English', domain: 'Standard English Conventions', topic: 'Punctuation', difficulty: 'Medium', question: 'Marie Curie—the first person to win Nobel Prizes in two distinct scientific _______ transformed modern physics and chemistry.', options: ['fields', 'fields,', 'fields—', 'fields;'], correct: 2, explanation: 'A parenthetical clause opened with an em dash (—) must be closed with a matching em dash (—).' },
+    ];
+
+    const DEFAULT_NOTES = [
+      { id: 'n1', subject: 'Math', category: 'Desmos Tips', title: 'Solving Systems Instantly', content: 'Type both equations exactly as given in Desmos and click the intersection point for (x, y).' },
+      { id: 'n2', subject: 'Math', category: 'Algebra Rules', title: 'Quadratic Formula & Discriminant', content: 'x = (-b ± √(b² - 4ac)) / (2a). Discriminant > 0: 2 real roots; = 0: 1 real root; < 0: 0 real roots.' },
+      { id: 'n3', subject: 'Math', category: 'Geometry Rules', title: 'Circle Equation', content: '(x - h)² + (y - k)² = r². Always double-check sign flips for the center (h, k) and take the square root of r².' },
+      { id: 'n4', subject: 'English', category: 'Punctuation', title: 'Four Ways to Join Clauses', content: '1) Period (.); 2) Semicolon (;); 3) Comma + FANBOYS; 4) Colon (:) after a complete sentence.' },
+      { id: 'n5', subject: 'English', category: 'Transitions', title: 'Core Categories', content: 'Contrast: However, Nevertheless, Still. Cause/Effect: Therefore, Consequently, Thus. Addition: Moreover, Furthermore.' },
+    ];
+
+    const DEFAULT_VOCAB = [
+      { id: 'v1', word: 'Substantiate', meaning: 'To provide evidence to support or prove the truth of.', example: 'The scientist substantiated her theory with three independent trials.' },
+      { id: 'v2', word: 'Tenuous', meaning: 'Very weak, slight, or insubstantial.', example: 'The connection between the two events remains tenuous at best.' },
+      { id: 'v3', word: 'Exuberant', meaning: 'Filled with lively energy and excitement.', example: 'The crowd gave an exuberant ovation after the finale.' },
+    ];
+
+    const INITIAL_STATE = {
+      settings: {
+        examDate: DEFAULT_EXAM_DATE,
+        targetTotal: 1500,
+        targetMath: 780,
+        targetEnglish: 750,
+        dailyGoalHours: 2,
+      },
+      completedTasks: {},
+      weeklyReflections: {},
+      masteredTopics: {},
+      bookmarks: {},
+      answeredHistory: [],
+      practiceTests: [],
+      mistakes: [],
+      customEvents: [
+        { id: 'ev-1', date: '2026-12-26', title: 'Baseline Diagnostic Exam', type: 'Test' },
+        { id: 'ev-2', date: '2027-03-01', title: 'Full Practice Test #1', type: 'Test' },
+        { id: 'ev-3', date: '2027-05-16', title: 'Final Realistic Simulation', type: 'Test' },
+        { id: 'ev-4', date: '2027-06-03', title: 'OFFICIAL DIGITAL SAT EXAM DAY', type: 'Exam' },
+      ],
+      focusSessions: [],
+      notes: DEFAULT_NOTES,
+      vocab: DEFAULT_VOCAB,
+      streak: 1,
+    };
+
+    /* ========================================================================
+       5. HELPERS
+    ======================================================================== */
+    function estimateSATScore(rawCorrect, totalQuestions) {
+      if (!totalQuestions) return 200;
+      const pct = rawCorrect / totalQuestions;
+      return Math.max(200, Math.min(800, Math.round((200 + pct * 600) / 10) * 10));
+    }
+
+    function daysUntil(targetDateStr) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const target = new Date(targetDateStr + 'T00:00:00');
+      return Math.max(0, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    /* ========================================================================
+       6. ANALYTICS CHARTS (Chart.js wrapper)
+    ======================================================================== */
+    function ScoreLineChart({ practiceTests }) {
+      const canvasRef = useRef(null);
+      const chartRef = useRef(null);
+
+      useEffect(() => {
+        if (!canvasRef.current || practiceTests.length === 0) return;
+        if (chartRef.current) chartRef.current.destroy();
+
+        chartRef.current = new Chart(canvasRef.current, {
+          type: 'line',
+          data: {
+            labels: practiceTests.map((_, i) => `Test ${i + 1}`),
+            datasets: [
+              { label: 'Total', data: practiceTests.map(t => t.estTotal), borderColor: '#D4AF37', backgroundColor: '#D4AF37', tension: 0.3 },
+              { label: 'Math', data: practiceTests.map(t => t.estMath), borderColor: '#8A1C38', backgroundColor: '#8A1C38', tension: 0.3 },
+              { label: 'English', data: practiceTests.map(t => t.estRW), borderColor: '#E5A9B8', backgroundColor: '#E5A9B8', tension: 0.3 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 200, max: 1600, grid: { color: '#2A2026' }, ticks: { color: '#A89CA3' } },
+              x: { grid: { color: '#2A2026' }, ticks: { color: '#A89CA3' } },
+            },
+            plugins: { legend: { labels: { color: '#EFEBED' } } },
+          },
+        });
+
+        return () => { if (chartRef.current) chartRef.current.destroy(); };
+      }, [practiceTests]);
+
+      return <div className="h-64 relative"><canvas ref={canvasRef} /></div>;
+    }
+
+    function DomainBarChart({ domainAccuracy }) {
+      const canvasRef = useRef(null);
+      const chartRef = useRef(null);
+
+      useEffect(() => {
+        if (!canvasRef.current || domainAccuracy.length === 0) return;
+        if (chartRef.current) chartRef.current.destroy();
+
+        chartRef.current = new Chart(canvasRef.current, {
+          type: 'bar',
+          data: {
+            labels: domainAccuracy.map(d => d.domain.length > 14 ? d.domain.slice(0, 14) + '…' : d.domain),
+            datasets: [{
+              label: 'Accuracy %',
+              data: domainAccuracy.map(d => d.accuracy),
+              backgroundColor: '#8A1C38',
+              borderRadius: 6,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 0, max: 100, grid: { color: '#2A2026' }, ticks: { color: '#A89CA3' } },
+              x: { grid: { display: false }, ticks: { color: '#A89CA3', font: { size: 10 } } },
+            },
+            plugins: { legend: { labels: { color: '#EFEBED' } } },
+          },
+        });
+
+        return () => { if (chartRef.current) chartRef.current.destroy(); };
+      }, [domainAccuracy]);
+
+      return <div className="h-64 relative"><canvas ref={canvasRef} /></div>;
+    }
+
+    /* ========================================================================
+       7. MAIN APP
+    ======================================================================== */
+    function App() {
+      const [state, setState] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) return { ...INITIAL_STATE, ...JSON.parse(saved) };
+        } catch (e) { console.error(e); }
+        return INITIAL_STATE;
+      });
+
+      const [activePage, setActivePage] = useState('dashboard');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [selectedWeek, setSelectedWeek] = useState(1);
+      const [toast, setToast] = useState(null);
+      const [showResetModal, setShowResetModal] = useState(false);
+
+      useEffect(() => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
+      }, [state]);
+
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3000);
+      };
+
+      const daysLeft = useMemo(() => daysUntil(state.settings.examDate), [state.settings.examDate]);
+      const totalTasks = ROADMAP_WEEKS.length * 7;
+      const completedTaskCount = Object.values(state.completedTasks).filter(Boolean).length;
+      const currentWeekObj = ROADMAP_WEEKS[selectedWeek - 1] || ROADMAP_WEEKS[0];
+      const weekCompletedCount = currentWeekObj.tasks.filter(t => state.completedTasks[t.id]).length;
+      const weeklyCompletionPct = Math.round((weekCompletedCount / currentWeekObj.tasks.length) * 100);
+      const overallCompletionPct = Math.round((completedTaskCount / totalTasks) * 100);
+      const totalStudyHours = (state.focusSessions.reduce((acc, s) => acc + s.minutes, 0) / 60).toFixed(1);
+
+      const latestTest = state.practiceTests[state.practiceTests.length - 1] || null;
+      const domainAccuracy = useMemo(() => {
+        const map = {};
+        state.answeredHistory.forEach(a => {
+          if (!map[a.domain]) map[a.domain] = { domain: a.domain, subject: a.subject, correct: 0, total: 0 };
+          map[a.domain].total += 1;
+          if (a.isCorrect) map[a.domain].correct += 1;
+        });
+        return Object.values(map).map(d => ({ ...d, accuracy: Math.round((d.correct / d.total) * 100) }));
+      }, [state.answeredHistory]);
+
+      const weakestMath = useMemo(() => domainAccuracy.filter(d => d.subject === 'Math').sort((a, b) => a.accuracy - b.accuracy).slice(0, 3), [domainAccuracy]);
+      const weakestEnglish = useMemo(() => domainAccuracy.filter(d => d.subject === 'English').sort((a, b) => a.accuracy - b.accuracy).slice(0, 3), [domainAccuracy]);
+
+      const toggleTask = (taskId) => setState(prev => ({ ...prev, completedTasks: { ...prev.completedTasks, [taskId]: !prev.completedTasks[taskId] } }));
+      const toggleMastered = (topicId) => setState(prev => ({ ...prev, masteredTopics: { ...prev.masteredTopics, [topicId]: !prev.masteredTopics[topicId] } }));
+      const toggleBookmark = (qId) => setState(prev => ({ ...prev, bookmarks: { ...prev.bookmarks, [qId]: !prev.bookmarks[qId] } }));
+
+      const recordAnswer = (q, selectedIdx, timed = false) => {
+        const isCorrect = selectedIdx === q.correct;
+        const nowDate = new Date().toISOString().split('T')[0];
+        setState(prev => {
+          const nextMistakes = [...prev.mistakes];
+          if (!isCorrect && !nextMistakes.some(m => m.questionId === q.id)) {
+            nextMistakes.unshift({
+              id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              questionId: q.id, subject: q.subject, topic: q.topic, difficulty: q.difficulty,
+              question: q.question, selectedText: q.options[selectedIdx] ?? 'Unanswered',
+              correctText: q.options[q.correct], explanation: q.explanation,
+              why: '', howToAvoid: '', date: nowDate,
+            });
+          }
+          return {
+            ...prev,
+            answeredHistory: [...prev.answeredHistory, { questionId: q.id, subject: q.subject, domain: q.domain, topic: q.topic, selected: selectedIdx, correct: q.correct, isCorrect, date: nowDate, timed }],
+            mistakes: nextMistakes,
+          };
+        });
+      };
+
+      const NAV = [
+        { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
+        { id: 'roadmap', label: 'Study Roadmap', icon: 'fa-map' },
+        { id: 'math', label: 'Math Academy', icon: 'fa-calculator' },
+        { id: 'english', label: 'English Academy', icon: 'fa-book-open' },
+        { id: 'practice', label: 'Practice Center', icon: 'fa-pen-nib' },
+        { id: 'simulator', label: 'Exam Simulator', icon: 'fa-desktop' },
+        { id: 'analytics', label: 'Analytics', icon: 'fa-chart-line' },
+        { id: 'mistakes', label: 'Mistake Journal', icon: 'fa-circle-exclamation' },
+        { id: 'calendar', label: 'Calendar', icon: 'fa-calendar-days' },
+        { id: 'timer', label: 'Focus Timer', icon: 'fa-stopwatch' },
+        { id: 'notebook', label: 'Formula Notebook', icon: 'fa-book' },
+        { id: 'achievements', label: 'Achievements', icon: 'fa-trophy' },
+        { id: 'settings', label: 'Settings', icon: 'fa-gear' },
+      ];
+
+      return (
+        <div className="min-h-screen flex bg-[#0F0F12]">
+          {/* Desktop Sidebar */}
+          <aside className="hidden lg:flex flex-col w-64 shrink-0 border-r border-[#2A2026] bg-[#141317] sticky top-0 h-screen">
+            <div className="p-6 border-b border-[#2A2026] flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#8A1C38] to-[#4A0D1C] border border-[#D4AF37]/40 flex items-center justify-center">
+                <i className="fa-solid fa-sparkles text-[#E5A9B8]"></i>
+              </div>
+              <div>
+                <h1 className="font-bold text-lg leading-none text-white">SAT <span className="text-[#E5A9B8]">1500+</span></h1>
+                <p className="text-[11px] uppercase tracking-widest text-[#D4AF37]/80 mt-1">Exam: {state.settings.examDate}</p>
+              </div>
+            </div>
+            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+              {NAV.map(item => (
+                <button
+                  key={item.id}
+                  onClick={() => setActivePage(item.id)}
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition ${
+                    activePage === item.id
+                      ? 'bg-gradient-to-r from-[#6B1229] to-[#4A0D1C]/70 text-white border border-[#E5A9B8]/25'
+                      : 'text-[#A89CA3] hover:text-white hover:bg-[#1E1A20]'
+                  }`}
+                >
+                  <i className={`fa-solid ${item.icon} w-4 text-center ${activePage === item.id ? 'text-[#E5A9B8]' : 'text-[#82757C]'}`}></i>
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </nav>
+            <div className="p-4 border-t border-[#2A2026] bg-[#111014]">
+              <div className="flex justify-between text-xs text-[#A89CA3] mb-1.5">
+                <span>Countdown</span>
+                <span className="text-[#D4AF37] font-semibold">{daysLeft} days left</span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-[#241E22] overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-[#8A1C38] to-[#E5A9B8]" style={{ width: `${Math.min(100, overallCompletionPct)}%` }}></div>
+              </div>
+            </div>
+          </aside>
+
+          {/* Main Area */}
+          <div className="flex-1 flex flex-col min-w-0">
+            {/* Mobile Header */}
+            <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#141317]/95 backdrop-blur border-b border-[#2A2026]">
+              <div className="flex items-center gap-3">
+                <button onClick={() => setMobileMenuOpen(true)} className="p-2 rounded-lg bg-[#1E1A20] text-[#E5A9B8]">
+                  <i className="fa-solid fa-bars"></i>
+                </button>
+                <span className="font-bold text-base">SAT <span className="text-[#E5A9B8]">1500+</span></span>
+              </div>
+              <span className="text-xs px-2.5 py-1 rounded-full bg-[#6B1229]/40 border border-[#E5A9B8]/30 text-[#E5A9B8]">{daysLeft}d to Exam</span>
+            </header>
+
+            {mobileMenuOpen && (
+              <div className="fixed inset-0 z-50 lg:hidden flex">
+                <div className="fixed inset-0 bg-black/70" onClick={() => setMobileMenuOpen(false)}></div>
+                <div className="relative w-72 max-w-[85vw] bg-[#141317] h-full flex flex-col border-r border-[#2A2026] z-10">
+                  <div className="p-4 flex items-center justify-between border-b border-[#2A2026]">
+                    <span className="font-bold text-white">SAT 1500+</span>
+                    <button onClick={() => setMobileMenuOpen(false)} className="p-1.5 text-[#A89CA3]"><i className="fa-solid fa-xmark"></i></button>
+                  </div>
+                  <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+                    {NAV.map(item => (
+                      <button
+                        key={item.id}
+                        onClick={() => { setActivePage(item.id); setMobileMenuOpen(false); }}
+                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium ${activePage === item.id ? 'bg-[#6B1229] text-white' : 'text-[#A89CA3]'}`}
+                      >
+                        <i className={`fa-solid ${item.icon} w-4 text-center`}></i>
+                        <span>{item.label}</span>
+                      </button>
+                    ))}
+                  </nav>
+                </div>
+              </div>
+            )}
+
+            <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+              {activePage === 'dashboard' && (
+                <DashboardView
+                  state={state} daysLeft={daysLeft} latestTest={latestTest}
+                  currentWeekObj={currentWeekObj} weeklyCompletionPct={weeklyCompletionPct}
+                  overallCompletionPct={overallCompletionPct} totalStudyHours={totalStudyHours}
+                  weakestMath={weakestMath} weakestEnglish={weakestEnglish}
+                  onToggleTask={toggleTask} onNavigate={setActivePage}
+                />
+              )}
+              {activePage === 'roadmap' && (
+                <RoadmapView
+                  selectedWeek={selectedWeek} setSelectedWeek={setSelectedWeek}
+                  state={state} onToggleTask={toggleTask}
+                  onUpdateReflection={(w, text) => setState(p => ({ ...p, weeklyReflections: { ...p.weeklyReflections, [w]: text } }))}
+                />
+              )}
+              {activePage === 'math' && <MathAcademyView state={state} onToggleMastered={toggleMastered} />}
+              {activePage === 'english' && (
+                <EnglishAcademyView
+                  state={state} onToggleMastered={toggleMastered}
+                  onAddVocab={(v) => setState(p => ({ ...p, vocab: [v, ...p.vocab] }))}
+                  onDeleteVocab={(id) => setState(p => ({ ...p, vocab: p.vocab.filter(x => x.id !== id) }))}
+                />
+              )}
+              {activePage === 'practice' && (
+                <PracticeCenterView state={state} onRecordAnswer={recordAnswer} onToggleBookmark={toggleBookmark} showToast={showToast} />
+              )}
+              {activePage === 'simulator' && (
+                <ExamSimulatorView
+                  onCompleteTest={(res) => { setState(p => ({ ...p, practiceTests: [...p.practiceTests, res] })); showToast('Simulation saved to Analytics!'); }}
+                  onRecordAnswer={recordAnswer}
+                />
+              )}
+              {activePage === 'analytics' && <AnalyticsView state={state} domainAccuracy={domainAccuracy} />}
+              {activePage === 'mistakes' && (
+                <MistakeJournalView
+                  mistakes={state.mistakes}
+                  onUpdateMistake={(id, field, val) => setState(p => ({ ...p, mistakes: p.mistakes.map(m => m.id === id ? { ...m, [field]: val } : m) }))}
+                  onDeleteMistake={(id) => setState(p => ({ ...p, mistakes: p.mistakes.filter(m => m.id !== id) }))}
+                />
+              )}
+              {activePage === 'calendar' && (
+                <CalendarView
+                  events={state.customEvents}
+                  onAddEvent={(ev) => setState(p => ({ ...p, customEvents: [...p.customEvents, ev] }))}
+                  onDeleteEvent={(id) => setState(p => ({ ...p, customEvents: p.customEvents.filter(e => e.id !== id) }))}
+                />
+              )}
+              {activePage === 'timer' && (
+                <FocusTimerView
+                  sessions={state.focusSessions}
+                  onLogSession={(s) => { setState(p => ({ ...p, focusSessions: [s, ...p.focusSessions] })); showToast(`Logged ${s.minutes}m focus session!`); }}
+                />
+              )}
+              {activePage === 'notebook' && (
+                <NotebookView
+                  notes={state.notes}
+                  onAddNote={(n) => setState(p => ({ ...p, notes: [n, ...p.notes] }))}
+                  onDeleteNote={(id) => setState(p => ({ ...p, notes: p.notes.filter(x => x.id !== id) }))}
+                />
+              )}
+              {activePage === 'achievements' && <AchievementsView state={state} totalMastered={Object.values(state.masteredTopics).filter(Boolean).length} />}
+              {activePage === 'settings' && (
+                <SettingsView
+                  settings={state.settings}
+                  onUpdateSettings={(next) => { setState(p => ({ ...p, settings: { ...p.settings, ...next } })); showToast('Preferences saved.'); }}
+                  onExport={() => {
+                    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `sat-1500-plus-backup-${new Date().toISOString().split('T')[0]}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('Backup exported as JSON.');
+                  }}
+                  onImport={(parsed) => { setState({ ...INITIAL_STATE, ...parsed }); showToast('Backup imported!'); }}
+                  onRequestReset={() => setShowResetModal(true)}
+                />
+              )}
+            </main>
+          </div>
+
+          {toast && (
+            <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-[#1D161A] border border-[#E5A9B8]/40 text-sm text-white shadow-2xl flex items-center gap-2">
+              <i className="fa-solid fa-circle-check text-[#D4AF37]"></i>
+              <span>{toast}</span>
+            </div>
+          )}
+
+          {showResetModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+              <div className="bg-[#181417] border border-[#6B1229] rounded-2xl max-w-md w-full p-6 shadow-2xl">
+                <h3 className="text-lg font-bold text-white mb-2"><i className="fa-solid fa-triangle-exclamation text-[#E5A9B8] mr-2"></i>Reset All Progress?</h3>
+                <p className="text-sm text-[#A89CA3] mb-6">This clears all completed tasks, practice tests, notes, and focus sessions from local storage.</p>
+                <div className="flex justify-end gap-3">
+                  <button onClick={() => setShowResetModal(false)} className="px-4 py-2 rounded-lg text-sm bg-[#241E22] text-white">Cancel</button>
+                  <button onClick={() => { setState(INITIAL_STATE); setShowResetModal(false); showToast('Progress reset.'); }} className="px-4 py-2 rounded-lg text-sm bg-[#8A1C38] text-white font-semibold">Confirm Reset</button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* --- DASHBOARD --- */
+    function DashboardView({ state, daysLeft, latestTest, currentWeekObj, weeklyCompletionPct, overallCompletionPct, totalStudyHours, weakestMath, weakestEnglish, onToggleTask, onNavigate }) {
+      const latestTotal = latestTest ? latestTest.estTotal : null;
+      const latestMath = latestTest ? latestTest.estMath : null;
+      const latestRW = latestTest ? latestTest.estRW : null;
+      const progressPct = latestTotal ? Math.min(100, Math.round((latestTotal / state.settings.targetTotal) * 100)) : 0;
+
+      return (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p className="text-xs uppercase tracking-widest text-[#E5A9B8] font-semibold">Digital SAT Command Center</p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1">Welcome Back, Scholar</h2>
+              <p className="text-sm text-[#A89CA3] mt-1">Dec 25, 2026 – June 2, 2027 · 23 Study Weeks · Target {state.settings.targetTotal}+</p>
+            </div>
+            <div className="flex gap-2.5">
+              <button onClick={() => onNavigate('practice')} className="px-4 py-2.5 rounded-lg text-sm font-medium bg-[#1E1A20] border border-[#352A30] text-white">Quick Practice</button>
+              <button onClick={() => onNavigate('simulator')} className="px-4 py-2.5 rounded-lg text-sm font-semibold bg-gradient-to-r from-[#8A1C38] to-[#6B1229] text-white shadow-lg">Launch Simulator</button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard title="SAT Countdown" value={`${daysLeft} Days`} sub={`Exam: ${state.settings.examDate}`} icon="fa-clock" color="text-[#D4AF37]" />
+            <StatCard title="Estimated Combined" value={latestTotal ? `${latestTotal}` : '—'} sub={`Target: ${state.settings.targetTotal}+ (${progressPct}%)`} icon="fa-bullseye" color="text-[#E5A9B8]" />
+            <StatCard title="Study Streak" value={`${state.streak} Day${state.streak === 1 ? '' : 's'}`} sub={`${totalStudyHours} total focus hours`} icon="fa-fire" color="text-[#E5A9B8]" />
+            <StatCard title="Roadmap Progress" value={`${overallCompletionPct}%`} sub={`Week ${currentWeekObj.num}: ${weeklyCompletionPct}% done`} icon="fa-chart-line" color="text-[#D4AF37]" />
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 bg-[#161418] border border-[#2A2026] rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-lg font-semibold text-white">Week {currentWeekObj.num} Daily Assignments</h3>
+                  <p className="text-xs text-[#A89CA3]">{currentWeekObj.dates} · {currentWeekObj.title}</p>
+                </div>
+                <button onClick={() => onNavigate('roadmap')} className="text-xs text-[#E5A9B8] hover:underline">Full 23-Week Plan →</button>
+              </div>
+              <div className="space-y-2.5">
+                {currentWeekObj.tasks.slice(0, 5).map(t => {
+                  const done = !!state.completedTasks[t.id];
+                  return (
+                    <button key={t.id} onClick={() => onToggleTask(t.id)} className={`w-full text-left flex items-start gap-3 p-3 rounded-xl border transition ${done ? 'bg-[#1D171B] border-[#6B1229]/50 opacity-75' : 'bg-[#1B181E] border-[#2A2026] hover:border-[#E5A9B8]/35'}`}>
+                      <i className={`fa-solid ${done ? 'fa-circle-check text-[#E5A9B8]' : 'fa-circle text-[#665B62]'} mt-1`}></i>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-[#D4AF37]">{t.day}</span>
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-[#272025] text-[#C8B9C1]">{t.type}</span>
+                        </div>
+                        <p className={`text-sm mt-1 ${done ? 'line-through text-[#82757C]' : 'text-white'}`}>{t.text}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-5 space-y-4">
+                <h3 className="text-base font-semibold text-white">Section Targets vs Latest</h3>
+                <div>
+                  <div className="flex justify-between text-xs mb-1"><span>Math (Est.)</span><span>{latestMath ?? '—'} / {state.settings.targetMath}+</span></div>
+                  <div className="h-2 rounded-full bg-[#241E22] overflow-hidden"><div className="h-full bg-[#8A1C38]" style={{ width: `${latestMath ? (latestMath / 800) * 100 : 0}%` }}></div></div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs mb-1"><span>Reading & Writing (Est.)</span><span>{latestRW ?? '—'} / {state.settings.targetEnglish}+</span></div>
+                  <div className="h-2 rounded-full bg-[#241E22] overflow-hidden"><div className="h-full bg-[#E5A9B8]" style={{ width: `${latestRW ? (latestRW / 800) * 100 : 0}%` }}></div></div>
+                </div>
+              </div>
+
+              <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-5">
+                <h3 className="text-base font-semibold text-white mb-3">Weakest Domains</h3>
+                {weakestMath.length === 0 && weakestEnglish.length === 0 ? (
+                  <p className="text-xs text-[#82757C]">Answer questions in Practice Center to surface your weakest domains.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {[...weakestMath.slice(0, 2), ...weakestEnglish.slice(0, 2)].map(d => (
+                      <div key={d.domain} className="flex justify-between text-xs p-2.5 rounded-lg bg-[#1C181D] border border-[#2A2026]">
+                        <span>{d.domain}</span>
+                        <span className="font-semibold text-[#E5A9B8]">{d.accuracy}%</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function StatCard({ title, value, sub, icon, color }) {
+      return (
+        <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs text-[#A89CA3] font-medium">{title}</span>
+            <i className={`fa-solid ${icon} ${color}`}></i>
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-white">{value}</div>
+            <div className="text-[11px] text-[#82757C] mt-1">{sub}</div>
+          </div>
+        </div>
+      );
+    }
+
+    /* --- 23-WEEK ROADMAP --- */
+    function RoadmapView({ selectedWeek, setSelectedWeek, state, onToggleTask, onUpdateReflection }) {
+      const week = ROADMAP_WEEKS[selectedWeek - 1];
+      const pct = Math.round((week.tasks.filter(t => state.completedTasks[t.id]).length / week.tasks.length) * 100);
+
+      return (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-white">23-Week Study Roadmap</h2>
+              <p className="text-sm text-[#A89CA3]">December 25, 2026 – June 2, 2027 · Exam Day: June 3, 2027</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button disabled={selectedWeek === 1} onClick={() => setSelectedWeek(w => w - 1)} className="px-3 py-1.5 rounded-lg bg-[#1B181E] border border-[#2A2026] disabled:opacity-40"><i className="fa-solid fa-chevron-left"></i></button>
+              <span className="text-sm font-semibold px-2">Week {selectedWeek} / 23</span>
+              <button disabled={selectedWeek === 23} onClick={() => setSelectedWeek(w => w + 1)} className="px-3 py-1.5 rounded-lg bg-[#1B181E] border border-[#2A2026] disabled:opacity-40"><i className="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto pb-2">
+            {ROADMAP_WEEKS.map(w => (
+              <button key={w.num} onClick={() => setSelectedWeek(w.num)} className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border ${selectedWeek === w.num ? 'bg-[#6B1229] border-[#E5A9B8]/40 text-white' : 'bg-[#161418] border-[#2A2026] text-[#A89CA3]'}`}>
+                W{w.num}
+              </button>
+            ))}
+          </div>
+
+          <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-6 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#2A2026] pb-4">
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">Week {week.num} · {week.dates}</span>
+                <h3 className="text-xl font-bold text-white mt-1">{week.title}</h3>
+                <p className="text-sm text-[#A89CA3] mt-1">{week.objective}</p>
+              </div>
+              <div className="w-full md:w-48">
+                <div className="flex justify-between text-xs mb-1"><span>Completion</span><span className="text-[#E5A9B8] font-semibold">{pct}%</span></div>
+                <div className="h-2 rounded-full bg-[#241E22] overflow-hidden"><div className="h-full bg-gradient-to-r from-[#8A1C38] to-[#E5A9B8]" style={{ width: `${pct}%` }}></div></div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              {week.tasks.map(t => {
+                const done = !!state.completedTasks[t.id];
+                return (
+                  <button key={t.id} onClick={() => onToggleTask(t.id)} className={`w-full text-left flex items-start gap-3 p-3.5 rounded-xl border ${done ? 'bg-[#1D171B] border-[#6B1229]/50' : 'bg-[#1B181E] border-[#2A2026]'}`}>
+                    <i className={`fa-solid ${done ? 'fa-circle-check text-[#E5A9B8]' : 'fa-circle text-[#665B62]'} mt-1`}></i>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-[#D4AF37]">{t.day}</span>
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-[#272025] text-[#C8B9C1]">{t.type}</span>
+                        <span className="text-[11px] text-[#82757C]">Goal: {t.goal}</span>
+                      </div>
+                      <p className={`text-sm mt-1 ${done ? 'line-through text-[#82757C]' : 'text-white'}`}>{t.text}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div>
+              <h4 className="text-sm font-semibold text-white mb-2">Weekly Reflection</h4>
+              <textarea rows={3} value={state.weeklyReflections[week.num] || ''} onChange={e => onUpdateReflection(week.num, e.target.value)} placeholder="Write your reflection..." className="w-full rounded-xl bg-[#111014] border border-[#2A2026] p-3 text-sm text-white outline-none"></textarea>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* --- MATH ACADEMY --- */
+    function MathAcademyView({ state, onToggleMastered }) {
+      const [id, setId] = useState(MATH_ACADEMY[0].id);
+      const domain = MATH_ACADEMY.find(d => d.id === id);
+
+      return (
+        <div className="space-y-6">
+          <div><h2 className="text-2xl font-bold text-white">Math Academy</h2><p className="text-sm text-[#A89CA3]">All 4 official Digital SAT Math domains.</p></div>
+          <div className="flex flex-wrap gap-2">
+            {MATH_ACADEMY.map(d => (
+              <button key={d.id} onClick={() => setId(d.id)} className={`px-4 py-2 rounded-lg text-sm font-medium border ${id === d.id ? 'bg-[#6B1229] border-[#E5A9B8]/40 text-white' : 'bg-[#161418] border-[#2A2026] text-[#A89CA3]'}`}>{d.domain}</button>
+            ))}
+          </div>
+          <div className="grid gap-4">
+            {domain.topics.map(t => {
+              const mastered = !!state.masteredTopics[t.id];
+              return (
+                <div key={t.id} className="bg-[#161418] border border-[#2A2026] rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-bold text-white">{t.name}</h3>
+                    <button onClick={() => onToggleMastered(t.id)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${mastered ? 'bg-[#D4AF37]/15 border-[#D4AF37]/50 text-[#D4AF37]' : 'bg-[#1F1A1D] border-[#2A2026] text-[#A89CA3]'}`}>
+                      {mastered ? '✓ Mastered' : 'Mark Mastered'}
+                    </button>
+                  </div>
+                  <p className="text-sm text-[#C8B9C1]">{t.summary}</p>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="p-4 rounded-xl bg-[#1B181E] border border-[#2A2026]">
+                      <h4 className="text-xs uppercase text-[#E5A9B8] font-semibold mb-2">Key Formulas</h4>
+                      <ul className="space-y-1 text-sm font-mono text-[#EFEBED]">{t.formulas.map(f => <li key={f}>• {f}</li>)}</ul>
+                    </div>
+                    <div className="p-4 rounded-xl bg-[#1B181E] border border-[#2A2026]">
+                      <h4 className="text-xs uppercase text-[#D4AF37] font-semibold mb-2">Worked Example</h4>
+                      <p className="text-sm text-[#EFEBED]">{t.example}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    /* --- ENGLISH ACADEMY --- */
+    function EnglishAcademyView({ state, onToggleMastered, onAddVocab, onDeleteVocab }) {
+      const [id, setId] = useState(ENGLISH_ACADEMY[0].id);
+      const [word, setWord] = useState('');
+      const [meaning, setMeaning] = useState('');
+      const [example, setExample] = useState('');
+      const domain = ENGLISH_ACADEMY.find(d => d.id === id);
+
+      return (
+        <div className="space-y-6">
+          <div><h2 className="text-2xl font-bold text-white">Reading & Writing Academy</h2><p className="text-sm text-[#A89CA3]">All 4 official Digital SAT English domains + Vocabulary Notebook.</p></div>
+          <div className="flex flex-wrap gap-2">
+            {ENGLISH_ACADEMY.map(d => (
+              <button key={d.id} onClick={() => setId(d.id)} className={`px-4 py-2 rounded-lg text-sm font-medium border ${id === d.id ? 'bg-[#6B1229] border-[#E5A9B8]/40 text-white' : 'bg-[#161418] border-[#2A2026] text-[#A89CA3]'}`}>{d.domain}</button>
+            ))}
+          </div>
+          <div className="grid gap-4">
+            {domain.topics.map(t => {
+              const mastered = !!state.masteredTopics[t.id];
+              return (
+                <div key={t.id} className="bg-[#161418] border border-[#2A2026] rounded-2xl p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-bold text-white">{t.name}</h3>
+                    <button onClick={() => onToggleMastered(t.id)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${mastered ? 'bg-[#D4AF37]/15 border-[#D4AF37]/50 text-[#D4AF37]' : 'bg-[#1F1A1D] border-[#2A2026] text-[#A89CA3]'}`}>
+                      {mastered ? '✓ Mastered' : 'Mark Mastered'}
+                    </button>
+                  </div>
+                  <p className="text-sm text-[#C8B9C1]">{t.summary}</p>
+                  <div className="grid md:grid-cols-2 gap-3 text-sm">
+                    <div className="p-3 rounded-xl bg-[#1B181E] border border-[#2A2026]"><span className="text-xs font-semibold text-[#E5A9B8]">Common Mistake:</span><p className="mt-1">{t.mistakes}</p></div>
+                    <div className="p-3 rounded-xl bg-[#1B181E] border border-[#2A2026]"><span className="text-xs font-semibold text-[#D4AF37]">Strategy Example:</span><p className="mt-1">{t.example}</p></div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-6 space-y-4">
+            <h3 className="text-lg font-bold text-white">Vocabulary Notebook</h3>
+            <form onSubmit={(e) => { e.preventDefault(); if (!word.trim() || !meaning.trim()) return; onAddVocab({ id: 'v-' + Date.now(), word, meaning, example }); setWord(''); setMeaning(''); setExample(''); }} className="grid sm:grid-cols-3 gap-3">
+              <input value={word} onChange={e => setWord(e.target.value)} placeholder="Word" className="px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-sm text-white outline-none" />
+              <input value={meaning} onChange={e => setMeaning(e.target.value)} placeholder="Meaning" className="px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-sm text-white outline-none" />
+              <div className="flex gap-2">
+                <input value={example} onChange={e => setExample(e.target.value)} placeholder="Example" className="flex-1 px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-sm text-white outline-none" />
+                <button type="submit" className="px-3 py-2 rounded-lg bg-[#8A1C38] text-white text-sm font-semibold">Add</button>
+              </div>
+            </form>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {state.vocab.map(v => (
+                <div key={v.id} className="p-3.5 rounded-xl bg-[#1B181E] border border-[#2A2026] relative">
+                  <button onClick={() => onDeleteVocab(v.id)} className="absolute top-3 right-3 text-[#665B62] hover:text-[#E5A9B8]"><i className="fa-solid fa-trash text-xs"></i></button>
+                  <div className="font-bold text-[#E5A9B8]">{v.word}</div>
+                  <div className="text-xs text-white mt-1">{v.meaning}</div>
+                  {v.example && <div className="text-[11px] text-[#A89CA3] italic mt-1">"{v.example}"</div>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* --- PRACTICE CENTER --- */
+    function PracticeCenterView({ state, onRecordAnswer, onToggleBookmark, showToast }) {
+      const [subject, setSubject] = useState('All');
+      const [difficulty, setDifficulty] = useState('All');
+      const [currentIdx, setCurrentIdx] = useState(0);
+      const [selected, setSelected] = useState(null);
+      const [submitted, setSubmitted] = useState(false);
+
+      const filtered = useMemo(() => QUESTION_BANK.filter(q => (subject === 'All' || q.subject === subject) && (difficulty === 'All' || q.difficulty === difficulty)), [subject, difficulty]);
+      const safeIdx = currentIdx >= filtered.length ? 0 : currentIdx;
+      const q = filtered[safeIdx];
+
+      return (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div><h2 className="text-2xl font-bold text-white">Practice Center</h2><p className="text-sm text-[#A89CA3]">Original Digital SAT practice questions with instant explanations.</p></div>
+            <div className="flex gap-2">
+              <select value={subject} onChange={e => { setSubject(e.target.value); setCurrentIdx(0); setSubmitted(false); setSelected(null); }} className="px-3 py-2 rounded-lg bg-[#161418] border border-[#2A2026] text-sm text-white">
+                <option value="All">All Subjects</option><option value="Math">Math</option><option value="English">Reading & Writing</option>
+              </select>
+              <select value={difficulty} onChange={e => { setDifficulty(e.target.value); setCurrentIdx(0); setSubmitted(false); setSelected(null); }} className="px-3 py-2 rounded-lg bg-[#161418] border border-[#2A2026] text-sm text-white">
+                <option value="All">All Difficulties</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option>
+              </select>
+            </div>
+          </div>
+
+          {q && (
+            <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-6 space-y-5">
+              <div className="flex items-center justify-between">
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <span className="px-2.5 py-1 rounded bg-[#6B1229]/40 text-[#E5A9B8] font-semibold">{q.subject}</span>
+                  <span className="px-2.5 py-1 rounded bg-[#241E22] text-[#C8B9C1]">{q.domain}</span>
+                  <span className="px-2.5 py-1 rounded bg-[#241E22] text-[#D4AF37]">{q.difficulty}</span>
+                  <span className="text-[#82757C]">Q{safeIdx + 1}/{filtered.length}</span>
+                </div>
+                <button onClick={() => onToggleBookmark(q.id)} className="text-[#D4AF37]"><i className={`fa-${state.bookmarks[q.id] ? 'solid' : 'regular'} fa-bookmark`}></i></button>
+              </div>
+              <p className="text-base sm:text-lg text-white">{q.question}</p>
+              <div className="space-y-2.5">
+                {q.options.map((opt, idx) => {
+                  let cls = 'bg-[#1B181E] border-[#2A2026] text-[#EFEBED]';
+                  if (submitted) {
+                    if (idx === q.correct) cls = 'bg-emerald-950/60 border-emerald-500 text-emerald-100';
+                    else if (idx === selected) cls = 'bg-[#4A0D1C] border-[#E5A9B8] text-white';
+                  } else if (idx === selected) cls = 'bg-[#6B1229]/40 border-[#E5A9B8] text-white';
+                  return (
+                    <button key={idx} disabled={submitted} onClick={() => setSelected(idx)} className={`w-full text-left px-4 py-3 rounded-xl border text-sm flex items-center gap-3 ${cls}`}>
+                      <span className="w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs font-bold">{String.fromCharCode(65 + idx)}</span>
+                      <span>{opt}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {submitted && (
+                <div className={`p-4 rounded-xl border text-sm ${selected === q.correct ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-100' : 'bg-[#2A141B] border-[#8A1C38] text-[#F5D6DF]'}`}>
+                  <strong>{selected === q.correct ? 'Correct!' : 'Incorrect'}</strong> — {q.explanation}
+                </div>
+              )}
+              <div className="flex justify-end gap-3">
+                {!submitted ? (
+                  <button disabled={selected === null} onClick={() => { setSubmitted(true); onRecordAnswer(q, selected, false); if (selected !== q.correct) showToast('Saved to Mistake Journal.'); }} className="px-5 py-2.5 rounded-lg bg-[#8A1C38] disabled:opacity-40 text-white text-sm font-semibold">Submit Answer</button>
+                ) : (
+                  <button onClick={() => { setSelected(null); setSubmitted(false); setCurrentIdx((safeIdx + 1) % filtered.length); }} className="px-5 py-2.5 rounded-lg bg-[#D4AF37] text-[#121013] text-sm font-bold">Next Question →</button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* --- DIGITAL SAT EXAM SIMULATOR --- */
+    function ExamSimulatorView({ onCompleteTest, onRecordAnswer }) {
+      const [phase, setPhase] = useState('intro');
+      const [idx, setIdx] = useState(0);
+      const [answers, setAnswers] = useState({});
+      const [flagged, setFlagged] = useState({});
+      const [secondsLeft, setSecondsLeft] = useState(32 * 60);
+
+      const rwQ = useMemo(() => QUESTION_BANK.filter(q => q.subject === 'English'), []);
+      const mathQ = useMemo(() => QUESTION_BANK.filter(q => q.subject === 'Math'), []);
+      const activeQ = phase === 'rw1' ? rwQ : mathQ;
+      const q = activeQ[idx];
+
+      useEffect(() => {
+        if (!['rw1', 'break', 'math1'].includes(phase)) return;
+        const t = setInterval(() => setSecondsLeft(s => s > 0 ? s - 1 : 0), 1000);
+        return () => clearInterval(t);
+      }, [phase]);
+
+      const finishExam = () => {
+        let rwRaw = 0, mathRaw = 0;
+        rwQ.forEach(item => { const sel = answers[item.id]; if (sel === item.correct) rwRaw++; if (sel !== undefined) onRecordAnswer(item, sel, true); });
+        mathQ.forEach(item => { const sel = answers[item.id]; if (sel === item.correct) mathRaw++; if (sel !== undefined) onRecordAnswer(item, sel, true); });
+        const estRW = estimateSATScore(rwRaw, rwQ.length);
+        const estMath = estimateSATScore(mathRaw, mathQ.length);
+        onCompleteTest({ id: 'test-' + Date.now(), date: new Date().toISOString().split('T')[0], rwRaw, rwTotal: rwQ.length, mathRaw, mathTotal: mathQ.length, estRW, estMath, estTotal: estRW + estMath });
+        setPhase('results');
+      };
+
+      if (phase === 'intro') {
+        return (
+          <div className="max-w-2xl mx-auto bg-[#161418] border border-[#2A2026] rounded-2xl p-8 text-center space-y-5">
+            <i className="fa-solid fa-desktop text-4xl text-[#E5A9B8]"></i>
+            <h2 className="text-2xl font-bold text-white">Digital SAT Exam Simulator</h2>
+            <p className="text-sm text-[#A89CA3]">Timed Reading & Writing and Math sections, 10-minute break, flagging, and estimated scoring (400–1600 approximation).</p>
+            <button onClick={() => { setAnswers({}); setFlagged({}); setIdx(0); setSecondsLeft(32 * 60); setPhase('rw1'); }} className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#8A1C38] to-[#6B1229] text-white font-semibold">Start Simulation</button>
+          </div>
+        );
+      }
+
+      if (phase === 'break') {
+        return (
+          <div className="max-w-xl mx-auto bg-[#161418] border border-[#2A2026] rounded-2xl p-8 text-center space-y-4">
+            <h2 className="text-2xl font-bold text-white">10-Minute Break</h2>
+            <div className="text-4xl font-mono font-bold text-[#D4AF37]">{formatTime(secondsLeft)}</div>
+            <button onClick={() => { setPhase('math1'); setIdx(0); setSecondsLeft(35 * 60); }} className="px-6 py-3 rounded-xl bg-[#8A1C38] text-white font-semibold">Begin Math Section</button>
+          </div>
+        );
+      }
+
+      if (phase === 'results') {
+        const rwRaw = rwQ.filter(x => answers[x.id] === x.correct).length;
+        const mathRaw = mathQ.filter(x => answers[x.id] === x.correct).length;
+        const estRW = estimateSATScore(rwRaw, rwQ.length);
+        const estMath = estimateSATScore(mathRaw, mathQ.length);
+        return (
+          <div className="max-w-2xl mx-auto bg-[#161418] border border-[#2A2026] rounded-2xl p-8 text-center space-y-6">
+            <h2 className="text-2xl font-bold text-white">Simulation Complete</h2>
+            <div className="text-5xl font-bold text-[#E5A9B8]">{estRW + estMath}</div>
+            <div className="grid grid-cols-2 gap-4 text-left">
+              <div className="p-4 rounded-xl bg-[#1B181E] border border-[#2A2026]"><div className="text-xs text-[#A89CA3]">R&W (Est.)</div><div className="text-2xl font-bold">{estRW}</div><div className="text-xs text-[#D4AF37]">Raw: {rwRaw}/{rwQ.length}</div></div>
+              <div className="p-4 rounded-xl bg-[#1B181E] border border-[#2A2026]"><div className="text-xs text-[#A89CA3]">Math (Est.)</div><div className="text-2xl font-bold">{estMath}</div><div className="text-xs text-[#D4AF37]">Raw: {mathRaw}/{mathQ.length}</div></div>
+            </div>
+            <button onClick={() => setPhase('intro')} className="px-5 py-2.5 rounded-lg bg-[#241E22] text-white text-sm">Return Home</button>
+          </div>
+        );
+      }
+
+      return (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between bg-[#161418] border border-[#2A2026] rounded-xl px-5 py-3">
+            <span className="font-bold text-sm">{phase === 'rw1' ? 'Section 1: Reading & Writing' : 'Section 2: Math'}</span>
+            <span className="font-mono text-lg font-bold text-[#D4AF37]">{formatTime(secondsLeft)}</span>
+            <button onClick={phase === 'rw1' ? () => { setPhase('break'); setSecondsLeft(10 * 60); } : finishExam} className="px-3.5 py-1.5 rounded-lg bg-[#8A1C38] text-white text-xs font-semibold">{phase === 'rw1' ? 'Submit Section' : 'Finish Exam'}</button>
+          </div>
+          {q && (
+            <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-6 space-y-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-[#A89CA3]">Question {idx + 1} of {activeQ.length}</span>
+                <button onClick={() => setFlagged(f => ({ ...f, [q.id]: !f[q.id] }))} className={`text-xs px-2.5 py-1 rounded border ${flagged[q.id] ? 'border-[#D4AF37] text-[#D4AF37]' : 'border-[#2A2026] text-[#A89CA3]'}`}>
+                  <i className="fa-solid fa-flag mr-1"></i>{flagged[q.id] ? 'Flagged' : 'Mark for Review'}
+                </button>
+              </div>
+              <p className="text-base sm:text-lg text-white">{q.question}</p>
+              <div className="space-y-2.5">
+                {q.options.map((opt, i) => (
+                  <button key={i} onClick={() => setAnswers(a => ({ ...a, [q.id]: i }))} className={`w-full text-left px-4 py-3 rounded-xl border text-sm flex items-center gap-3 ${answers[q.id] === i ? 'bg-[#6B1229]/40 border-[#E5A9B8] text-white' : 'bg-[#1B181E] border-[#2A2026]'}`}>
+                    <span className="w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs font-bold">{String.fromCharCode(65 + i)}</span><span>{opt}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center justify-between pt-2">
+                <button disabled={idx === 0} onClick={() => setIdx(i => i - 1)} className="px-4 py-2 rounded-lg bg-[#241E22] disabled:opacity-40 text-sm">Previous</button>
+                <div className="flex gap-1.5 flex-wrap justify-center">
+                  {activeQ.map((item, i) => (
+                    <button key={item.id} onClick={() => setIdx(i)} className={`w-7 h-7 rounded text-xs font-bold border ${i === idx ? 'border-white bg-[#8A1C38]' : flagged[item.id] ? 'border-[#D4AF37] text-[#D4AF37]' : answers[item.id] !== undefined ? 'border-[#E5A9B8]/40 bg-[#272025]' : 'border-[#2A2026] text-[#82757C]'}`}>{i + 1}</button>
+                  ))}
+                </div>
+                <button disabled={idx === activeQ.length - 1} onClick={() => setIdx(i => i + 1)} className="px-4 py-2 rounded-lg bg-[#241E22] disabled:opacity-40 text-sm">Next</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* --- ANALYTICS --- */
+    function AnalyticsView({ state, domainAccuracy }) {
+      return (
+        <div className="space-y-6">
+          <div><h2 className="text-2xl font-bold text-white">Performance Analytics</h2><p className="text-sm text-[#A89CA3]">Real-time score progression and domain accuracy charts.</p></div>
+          <div className="grid lg:grid-cols-2 gap-6">
+            <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-5">
+              <h3 className="text-base font-semibold text-white mb-4">Estimated Score Progression</h3>
+              {state.practiceTests.length === 0 ? <p className="text-sm text-[#82757C] py-16 text-center">Complete a simulation in Exam Simulator to see your chart.</p> : <ScoreLineChart practiceTests={state.practiceTests} />}
+            </div>
+            <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-5">
+              <h3 className="text-base font-semibold text-white mb-4">Accuracy by SAT Domain (%)</h3>
+              {domainAccuracy.length === 0 ? <p className="text-sm text-[#82757C] py-16 text-center">Answer practice questions to generate domain accuracy.</p> : <DomainBarChart domainAccuracy={domainAccuracy} />}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* --- MISTAKE JOURNAL --- */
+    function MistakeJournalView({ mistakes, onUpdateMistake, onDeleteMistake }) {
+      const [filter, setFilter] = useState('All');
+      const shown = mistakes.filter(m => filter === 'All' || m.subject === filter);
+      return (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div><h2 className="text-2xl font-bold text-white">Mistake Journal</h2><p className="text-sm text-[#A89CA3]">Track and analyze every incorrect question.</p></div>
+            <select value={filter} onChange={e => setFilter(e.target.value)} className="px-3 py-2 rounded-lg bg-[#161418] border border-[#2A2026] text-sm text-white">
+              <option value="All">All</option><option value="Math">Math</option><option value="English">English</option>
+            </select>
+          </div>
+          {shown.length === 0 ? (
+            <div className="p-8 text-center rounded-2xl bg-[#161418] border border-[#2A2026] text-[#A89CA3]">No mistakes logged yet.</div>
+          ) : (
+            <div className="space-y-4">
+              {shown.map(m => (
+                <div key={m.id} className="bg-[#161418] border border-[#2A2026] rounded-2xl p-5 space-y-3">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#E5A9B8] font-semibold">{m.subject} · {m.topic} · {m.date}</span>
+                    <button onClick={() => onDeleteMistake(m.id)} className="text-[#665B62] hover:text-[#E5A9B8]"><i className="fa-solid fa-trash"></i></button>
+                  </div>
+                  <p className="text-sm text-white">{m.question}</p>
+                  <div className="grid sm:grid-cols-2 gap-2 text-xs">
+                    <div className="p-2 rounded bg-[#2A141B] text-[#F5D6DF]">Your Answer: <strong>{m.selectedText}</strong></div>
+                    <div className="p-2 rounded bg-emerald-950/40 text-emerald-200">Correct: <strong>{m.correctText}</strong></div>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-2">
+                    <input value={m.why} onChange={e => onUpdateMistake(m.id, 'why', e.target.value)} placeholder="Why did I miss this?" className="px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-xs text-white outline-none" />
+                    <input value={m.howToAvoid} onChange={e => onUpdateMistake(m.id, 'howToAvoid', e.target.value)} placeholder="How to avoid it next time" className="px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-xs text-white outline-none" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* --- CALENDAR --- */
+    function CalendarView({ events, onAddEvent, onDeleteEvent }) {
+      const [title, setTitle] = useState('');
+      const [date, setDate] = useState('2027-01-10');
+      return (
+        <div className="space-y-6">
+          <div><h2 className="text-2xl font-bold text-white">Study Calendar</h2><p className="text-sm text-[#A89CA3]">Manage study sessions and exam deadlines.</p></div>
+          <form onSubmit={(e) => { e.preventDefault(); if (!title.trim()) return; onAddEvent({ id: 'ev-' + Date.now(), date, title, type: 'Study' }); setTitle(''); }} className="bg-[#161418] border border-[#2A2026] rounded-2xl p-4 grid sm:grid-cols-4 gap-3">
+            <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Event title" className="px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-sm text-white sm:col-span-2" />
+            <input type="date" value={date} onChange={e => setDate(e.target.value)} className="px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-sm text-white" />
+            <button type="submit" className="px-4 py-2 rounded-lg bg-[#8A1C38] text-white text-sm font-semibold">Add Event</button>
+          </form>
+          <div className="space-y-2.5">
+            {[...events].sort((a, b) => a.date.localeCompare(b.date)).map(ev => (
+              <div key={ev.id} className="flex items-center justify-between p-4 rounded-xl bg-[#161418] border border-[#2A2026]">
+                <div><div className="text-xs text-[#D4AF37] font-semibold">{ev.date} · {ev.type}</div><div className="text-sm text-white">{ev.title}</div></div>
+                <button onClick={() => onDeleteEvent(ev.id)} className="text-[#665B62] hover:text-[#E5A9B8]"><i className="fa-solid fa-trash"></i></button>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    /* --- FOCUS TIMER --- */
+    function FocusTimerView({ sessions, onLogSession }) {
+      const [minutes, setMinutes] = useState(25);
+      const [secondsLeft, setSecondsLeft] = useState(25 * 60);
+      const [running, setRunning] = useState(false);
+
+      useEffect(() => {
+        if (!running) return;
+        const t = setInterval(() => {
+          setSecondsLeft(s => {
+            if (s <= 1) { setRunning(false); onLogSession({ id: 'fs-' + Date.now(), date: new Date().toISOString().split('T')[0], minutes, label: `${minutes}m Focus` }); return 0; }
+            return s - 1;
+          });
+        }, 1000);
+        return () => clearInterval(t);
+      }, [running, minutes]);
+
+      const setPreset = (m) => { setRunning(false); setMinutes(m); setSecondsLeft(m * 60); };
+
+      return (
+        <div className="space-y-6">
+          <div><h2 className="text-2xl font-bold text-white">Focus Timer</h2><p className="text-sm text-[#A89CA3]">Completed sessions add directly to total study hours.</p></div>
+          <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-8 text-center space-y-6 max-w-xl mx-auto">
+            <div className="flex justify-center gap-2">
+              {[25, 5, 50].map(m => (
+                <button key={m} onClick={() => setPreset(m)} className={`px-4 py-1.5 rounded-lg text-xs font-semibold border ${minutes === m ? 'bg-[#6B1229] border-[#E5A9B8]/40 text-white' : 'bg-[#1B181E] border-[#2A2026] text-[#A89CA3]'}`}>{m === 5 ? '5m Break' : `${m}m Focus`}</button>
+              ))}
+            </div>
+            <div className="text-6xl font-mono font-bold text-white">{formatTime(secondsLeft)}</div>
+            <div className="flex justify-center gap-3">
+              <button onClick={() => setRunning(r => !r)} className="px-6 py-2.5 rounded-xl bg-[#8A1C38] text-white font-semibold">{running ? 'Pause' : 'Start'}</button>
+              <button onClick={() => setPreset(minutes)} className="px-4 py-2.5 rounded-xl bg-[#241E22] text-white">Reset</button>
+            </div>
+          </div>
+          <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-5">
+            <h3 className="text-sm font-semibold text-white mb-3">Recent Sessions</h3>
+            {sessions.length === 0 ? <p className="text-xs text-[#82757C]">No sessions logged yet.</p> : sessions.slice(0, 6).map(s => (
+              <div key={s.id} className="flex justify-between text-xs p-2.5 rounded-lg bg-[#1B181E] border border-[#2A2026] mb-2"><span>{s.label}</span><span className="text-[#D4AF37]">{s.date}</span></div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    /* --- NOTEBOOK --- */
+    function NotebookView({ notes, onAddNote, onDeleteNote }) {
+      const [subject, setSubject] = useState('Math');
+      const [title, setTitle] = useState('');
+      const [content, setContent] = useState('');
+      const [search, setSearch] = useState('');
+      const filtered = notes.filter(n => n.subject === subject && (n.title.toLowerCase().includes(search.toLowerCase()) || n.content.toLowerCase().includes(search.toLowerCase())));
+
+      return (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div><h2 className="text-2xl font-bold text-white">Formula & Notes Notebook</h2></div>
+            <div className="flex gap-2">
+              {['Math', 'English'].map(s => <button key={s} onClick={() => setSubject(s)} className={`px-4 py-2 rounded-lg text-sm border ${subject === s ? 'bg-[#6B1229] border-[#E5A9B8]/40 text-white' : 'bg-[#161418] border-[#2A2026] text-[#A89CA3]'}`}>{s}</button>)}
+            </div>
+          </div>
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search notes..." className="w-full px-4 py-2.5 rounded-xl bg-[#161418] border border-[#2A2026] text-sm text-white outline-none" />
+          <form onSubmit={(e) => { e.preventDefault(); if (!title.trim() || !content.trim()) return; onAddNote({ id: 'n-' + Date.now(), subject, category: 'Personal Note', title, content }); setTitle(''); setContent(''); }} className="bg-[#161418] border border-[#2A2026] rounded-2xl p-4 space-y-3">
+            <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Note title" className="w-full px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-sm text-white" />
+            <textarea rows={2} value={content} onChange={e => setContent(e.target.value)} placeholder="Formula, rule, or strategy..." className="w-full px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-sm text-white"></textarea>
+            <button type="submit" className="px-4 py-2 rounded-lg bg-[#8A1C38] text-white text-sm font-semibold">Save Note</button>
+          </form>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {filtered.map(n => (
+              <div key={n.id} className="bg-[#161418] border border-[#2A2026] rounded-2xl p-5 relative">
+                <button onClick={() => onDeleteNote(n.id)} className="absolute top-4 right-4 text-[#665B62] hover:text-[#E5A9B8]"><i className="fa-solid fa-trash text-xs"></i></button>
+                <span className="text-[11px] uppercase text-[#D4AF37] font-semibold">{n.category}</span>
+                <h3 className="text-base font-bold text-white mt-1">{n.title}</h3>
+                <p className="text-sm text-[#C8B9C1] mt-2">{n.content}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    /* --- ACHIEVEMENTS --- */
+    function AchievementsView({ state, totalMastered }) {
+      const bestScore = Math.max(0, ...state.practiceTests.map(t => t.estTotal));
+      const badges = [
+        { name: 'First Diagnostic', desc: 'Complete your first Exam Simulation', earned: state.practiceTests.length >= 1 },
+        { name: '100 Questions Club', desc: 'Answer 100 practice questions', earned: state.answeredHistory.length >= 100 },
+        { name: 'Topic Mastery', desc: 'Master 5 Academy topics', earned: totalMastered >= 5 },
+        { name: '7-Day Streak', desc: 'Study 7 days in a row', earned: state.streak >= 7 },
+        { name: '1300+ Milestone', desc: 'Estimated 1300+ score', earned: bestScore >= 1300 },
+        { name: '1400+ Milestone', desc: 'Estimated 1400+ score', earned: bestScore >= 1400 },
+        { name: '1500+ Elite', desc: 'Estimated 1500+ target score', earned: bestScore >= 1500 },
+      ];
+      return (
+        <div className="space-y-6">
+          <div><h2 className="text-2xl font-bold text-white">Achievements</h2></div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {badges.map(b => (
+              <div key={b.name} className={`p-5 rounded-2xl border ${b.earned ? 'bg-[#1D1518] border-[#D4AF37]/60' : 'bg-[#161418] border-[#2A2026] opacity-60'}`}>
+                <i className={`fa-solid fa-trophy text-2xl mb-3 ${b.earned ? 'text-[#D4AF37]' : 'text-[#665B62]'}`}></i>
+                <h3 className="font-bold text-white">{b.name}</h3>
+                <p className="text-xs text-[#A89CA3] mt-1">{b.desc}</p>
+                <div className="text-[11px] font-semibold mt-3 uppercase text-[#E5A9B8]">{b.earned ? 'Unlocked' : 'Locked'}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    /* --- SETTINGS --- */
+    function SettingsView({ settings, onUpdateSettings, onExport, onImport, onRequestReset }) {
+      const fileRef = useRef(null);
+      return (
+        <div className="space-y-6 max-w-2xl">
+          <div><h2 className="text-2xl font-bold text-white">Settings & Backup</h2></div>
+          <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-6 space-y-4">
+            <div><label className="text-xs text-[#A89CA3] block mb-1">Exam Date</label><input type="date" value={settings.examDate} onChange={e => onUpdateSettings({ examDate: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-sm text-white" /></div>
+            <div className="grid grid-cols-3 gap-3">
+              <div><label className="text-xs text-[#A89CA3] block mb-1">Target Total</label><input type="number" value={settings.targetTotal} onChange={e => onUpdateSettings({ targetTotal: Number(e.target.value) })} className="w-full px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-sm text-white" /></div>
+              <div><label className="text-xs text-[#A89CA3] block mb-1">Target Math</label><input type="number" value={settings.targetMath} onChange={e => onUpdateSettings({ targetMath: Number(e.target.value) })} className="w-full px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-sm text-white" /></div>
+              <div><label className="text-xs text-[#A89CA3] block mb-1">Target R&W</label><input type="number" value={settings.targetEnglish} onChange={e => onUpdateSettings({ targetEnglish: Number(e.target.value) })} className="w-full px-3 py-2 rounded-lg bg-[#111014] border border-[#2A2026] text-sm text-white" /></div>
+            </div>
+          </div>
+          <div className="bg-[#161418] border border-[#2A2026] rounded-2xl p-6 space-y-4">
+            <h3 className="text-base font-semibold text-white">Local Data Management</h3>
+            <div className="flex flex-wrap gap-3">
+              <button onClick={onExport} className="px-4 py-2.5 rounded-lg bg-[#241E22] text-white text-sm"><i className="fa-solid fa-download text-[#D4AF37] mr-2"></i>Export JSON</button>
+              <button onClick={() => fileRef.current?.click()} className="px-4 py-2.5 rounded-lg bg-[#241E22] text-white text-sm"><i className="fa-solid fa-upload text-[#E5A9B8] mr-2"></i>Import Backup</button>
+              <input ref={fileRef} type="file" accept="application/json" onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { onImport(JSON.parse(r.result)); } catch (err) { console.error(err); } }; r.readAsText(f); }} className="hidden" />
+              <button onClick={onRequestReset} className="px-4 py-2.5 rounded-lg bg-[#4A0D1C] text-white text-sm font-semibold">Reset All Progress</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
